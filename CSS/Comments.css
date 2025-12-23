@@ -1,0 +1,119 @@
+/* ==========================================
+   COMMENTS/TESTIMONIALS PAGE STYLES
+   ========================================== */
+
+/* ========== GENERAL BODY STYLES ========== */
+body {
+    direction: ltr;                          /* Text direction: left to right */
+    text-align: left;                        /* Align text to the left */
+    background-color: #f8f9fa;               /* Light gray background color */
+    font-family: Arial, sans-serif;          /* Primary font family */
+}
+
+/* ========== TESTIMONIAL CARD CONTAINER ========== */
+.testimonial-box {
+    background-color: #ffffff;               /* White background for cards */
+    border-radius: 12px;                     /* Rounded corners */
+    padding: 30px;                           /* Internal spacing */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);  /* Subtle shadow effect */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;  /* Smooth animations */
+    height: 100%;                            /* Full height to match container */
+    text-align: left;                        /* Left-aligned text */
+    border: 1px solid #eaeaea;               /* Light gray border */
+}
+
+/* Hover effect for testimonial card - lifts card on hover */
+.testimonial-box:hover {
+    transform: translateY(-5px);             /* Move card up 5 pixels */
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);  /* Enhanced shadow on hover */
+}
+
+/* ========== USER PROFILE IMAGE ========== */
+.user-image {
+    width: 70px;                             /* Fixed width */
+    height: 70px;                            /* Fixed height */
+    border-radius: 50%;                      /* Circular image */
+    object-fit: cover;                       /* Cover the entire area */
+    margin-bottom: 15px;                     /* Space below image */
+    border: 3px solid #f8f9fa;               /* Light border around image */
+}
+
+/* ========== COMMENT CONTENT TEXT ========== */
+.comment-content {
+    color: #495057;                          /* Medium gray text color */
+    line-height: 1.6;                        /* Comfortable line spacing */
+    font-size: 0.95rem;                      /* Slightly smaller font */
+    margin-bottom: 20px;                     /* Space below content */
+}
+
+/* ========== REVIEWER INFORMATION ========== */
+.reviewer-name {
+    font-weight: bold;                       /* Make name bold */
+    color: #343a40;                          /* Dark gray color */
+    margin-bottom: 2px;                      /* Minimal space below name */
+    font-size: 1.1rem;                       /* Larger font for name */
+}
+
+.reviewer-title {
+    color: #6c757d;                          /* Light gray for title */
+    font-size: 0.85rem;                      /* Smaller font for title */
+    margin-bottom: 10px;                     /* Space below title */
+}
+
+.course-name-display {
+    color: #2480cb;                          /* Primary blue color */
+    font-weight: bold;                       /* Bold course name */
+    margin-top: 15px;                        /* Space above course name */
+}
+
+/* ========== FORM STYLES ========== */
+.form-inline .form-control {
+    width: 200px;                            /* Fixed width for search input */
+    border-radius: 5px;                      /* Slightly rounded corners */
+}
+
+/* ========== NAVIGATION LINKS ========== */
+.nav-link {
+    color: #333 !important;                  /* Dark text color */
+    transition: 0.3s;                        /* Smooth color transition */
+}
+
+.nav-link:hover {
+    color: #2480cb !important;               /* Change to primary blue on hover */
+}
+
+/* ========== FOOTER SECTION ========== */
+footer {
+    width: 100%;                             /* Full width */
+    margin-top: 5rem;                        /* Space above footer */
+    padding: 3rem 0;                         /* Top and bottom padding */
+    background-color: #b7d5ee6e;             /* Light blue background */
+}
+
+/* ========== FOOTER LINKS ========== */
+.footerLinks {
+    text-decoration: none;                   /* Remove underline */
+    color: #555;                             /* Medium gray text */
+    transition: 0.3s;                        /* Smooth color transition */
+}
+
+.footerLinks:hover {
+    color: #2480cb;                          /* Change to primary blue on hover */
+}
+
+/* ========== FOOTER BOTTOM ROW ========== */
+.down {
+    display: flex;                           /* Flexbox layout */
+    justify-content: space-around;           /* Distribute space around items */
+    margin: 0;                               /* No margin */
+    padding: 0;                              /* No padding */
+}
+
+.down h6 {
+    color: #555;                             /* Medium gray color */
+    transition: 0.3s;                        /* Smooth color transition */
+}
+
+.down h6:hover {
+    color: rgb(37, 52, 151);                 /* Change to darker blue on hover */
+}

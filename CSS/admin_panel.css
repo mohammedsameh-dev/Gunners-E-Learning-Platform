@@ -1,0 +1,325 @@
+/* =========================================
+   1. GLOBAL STYLES & BODY
+   ========================================= */
+body {
+  background-color: #0d0d0d !important;
+  color: #e0e0e0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* =========================================
+   2. MAIN HEADER
+   ========================================= */
+.main-header {
+  background: linear-gradient(90deg, #000000 0%, #3a0000 100%);
+  padding: 20px 0;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #8a0000;
+  box-shadow: 0 4px 15px rgba(138, 0, 0, 0.3);
+}
+
+/* =========================================
+   3. CONTENT SECTIONS (CARDS)
+   ========================================= */
+.content-section {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-top: 3px solid #dc3545; /* Red top border */
+  border-radius: 8px;
+  padding: 25px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #333;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.count-label {
+  font-size: 0.85rem;
+  color: #888;
+  margin-top: 5px;
+}
+
+/* =========================================
+   4. BUTTONS & UI ELEMENTS
+   ========================================= */
+.btn-custom-outline {
+  border: 1px solid #666;
+  background: transparent;
+  color: #ccc;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 15px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.btn-custom-outline:hover {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================
+   5. TABLE STYLES (Dark Theme)
+   ========================================= */
+.custom-table {
+  background-color: #1a1a1a;
+  color: #ddd;
+}
+
+.custom-table th {
+  background-color: #2c2c2c !important;
+  font-weight: 700;
+  color: #fff !important;
+  border-bottom: 2px solid #dc3545; /* Red accent border */
+  padding: 15px;
+}
+
+.custom-table td {
+  vertical-align: middle;
+  color: #fff !important; /* Force white text */
+  padding: 15px;
+  border-bottom: 1px solid #333;
+}
+
+.custom-table tr:hover td {
+  background-color: #252525;
+}
+
+/* Circular Images in Table */
+.table-img-circle {
+  width: 35px;
+  height: 35px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid #777;
+}
+
+/* Badge for missing images */
+.no-img-badge {
+  font-size: 0.75rem;
+  background-color: #2c2c2c;
+  border: 1px solid #555;
+  color: #ccc;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+/* Role Badges */
+.badge-admin {
+  background-color: #dc3545; /* Red */
+  color: #fff;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.badge-student {
+  background-color: #0dcaf0; /* Cyan/Blue */
+  color: #000;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* =========================================
+   6. COURSE CARDS
+   ========================================= */
+.course-card {
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 15px;
+  background: #252525;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.course-card:hover {
+  transform: translateY(-2px);
+  border-color: #dc3545;
+}
+
+.course-img-placeholder {
+  width: 70px;
+  height: 70px;
+  background-color: #333;
+  color: #777;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 0.8rem;
+  border: 1px solid #444;
+  object-fit: cover;
+}
+
+/* =========================================
+   7. MENTOR LIST ITEMS
+   ========================================= */
+.mentor-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #333;
+}
+
+.mentor-item:last-child {
+  border-bottom: none;
+}
+
+.avatar-circle {
+  width: 45px;
+  height: 45px;
+  background-color: #333;
+  border: 1px solid #444;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 1.2rem;
+  color: #ddd;
+  overflow: hidden; /* Ensures image fits in circle */
+}
+
+/* =========================================
+   8. ACTION LINKS (Edit / Delete)
+   ========================================= */
+.action-links a {
+  text-decoration: none;
+  font-size: 0.85rem;
+  margin-right: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.action-links a.edit {
+  color: #ffc107; /* Yellow */
+}
+
+.action-links a.edit:hover {
+  color: #ffe69c;
+  text-shadow: 0 0 5px #ffc107;
+}
+
+.action-links .dell:hover {
+  color: #e65f5f;
+  text-shadow: 0 0 5px #ff0707;
+}
+
+/* =========================================
+   9. COURSE CARD DETAILS
+   ========================================= */
+.course-mentor-name {
+  color: #0dcaf0;
+}
+
+.course-description {
+  color: #e0e0e0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.course-footer {
+  border-top: 1px solid #444;
+}
+
+.course-date {
+  font-size: 0.9rem;
+}
+
+/* =========================================
+   10. MENTOR AVATAR IMAGE
+   ========================================= */
+.avatar-circle.avatar-lg {
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+}
+
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  font-size: 1.5rem;
+}
+
+/* =========================================
+   12. MODAL STYLING
+   ========================================= */
+.modal-dark {
+  background-color: #1a1a1a;
+  border: 1px solid #dc3545;
+  color: #e0e0e0;
+}
+
+.modal-dark .modal-header,
+.modal-dark .modal-footer {
+  border-color: #333;
+}
+
+.form-control-dark,
+.form-select-dark {
+  background-color: #333;
+  border: 1px solid #444;
+  color: #fff;
+}
+
+.form-control-dark:focus,
+.form-select-dark:focus {
+  background-color: #333;
+  border-color: #dc3545;
+  color: #fff;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.form-control-dark::placeholder {
+  color: #888;
+}
+
+/* =========================================
+   13. LINKEDIN LINK STYLING
+   ========================================= */
+.linkedin-link {
+  color: #0a66c2;
+  text-decoration: none;
+}
+
+.linkedin-link:hover {
+  color: #0077b5;
+  text-decoration: underline;
+}

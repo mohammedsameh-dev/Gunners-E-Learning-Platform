@@ -1,0 +1,146 @@
+* {
+    font-family: Arial, sans-serif;
+}
+
+/* ==========================================
+   CARD CONTAINER STYLING
+   ========================================== */
+.card {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Content wrapper with white background */
+.content-wrapper {
+    background-color: white;
+}
+
+/* ==========================================
+   IMAGE CONTAINER AND ROTATION
+   ========================================== */
+.image-container {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+}
+
+.course-image {
+    width: 110%;
+    height: 110%;
+    object-fit: cover;
+    position: absolute;
+    top: -5%;
+    left: -5%;
+    transform: rotate(-3deg);
+    border-radius: 0 !important;
+}
+
+/* ==========================================
+   BEST SELLER BADGE
+   ========================================== */
+.badge-best-seller {
+    position: absolute;
+    top: 110px;
+    right: 20px;
+    z-index: 10;
+    background-color: #3f51b5;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 15px;
+    line-height: 1.2;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    text-align: center;
+}
+
+/* ==========================================
+   TEXT CONTENT STYLING
+   ========================================== */
+.number {
+    font-size: 20px;
+    font-weight: bold;
+    color: black;
+}
+
+.price-value {
+    font-size: 17px;
+    font-weight: bold;
+    color: green !important;
+}
+
+.course-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.instructor-name {
+    font-size: 16px;
+    color: #6c757d;
+    margin-bottom: 10px;
+}
+
+.stats-row {
+    font-size: 14px;
+    color: gray;
+}
+
+/* ==========================================
+   NAVIGATION LINKS
+   ========================================== */
+.nav-link {
+    color: #333 !important;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    color: #2480cb !important;
+}
+
+/* ==========================================
+   FOOTER STYLING
+   ========================================== */
+footer {
+    width: 100%;
+    height: 100%;
+    margin-top: 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    background-color: #b7d5ee6e;
+}
+
+.footerLinks {
+    text-decoration: none;
+    color: #555;
+    transition: 0.3s;
+}
+
+.footerLinks:hover {
+    color: #2480cb;
+}
+
+.down {
+    display: flex;
+    justify-content: space-around;
+    margin: 0;
+    padding: 0;
+}
+
+.down h6 {
+    color: #555;
+    transition: 0.3s;
+}
+
+.down h6:hover {
+    color: rgb(37, 52, 151);
+}
