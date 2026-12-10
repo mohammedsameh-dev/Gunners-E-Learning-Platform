@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 08, 2025 at 08:34 PM
+-- Generation Time: Dec 05, 2026 at 04:56 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `courses_platform`
+-- Database: `courses_platform_final`
 --
 
 -- --------------------------------------------------------
@@ -41,36 +41,32 @@ CREATE TABLE `comments` (
 
 INSERT INTO `comments` (`comment_id`, `content`, `user_id`, `course_id`, `created_at`) VALUES
 (2, 'The course is useful but we need more practical examples.', 3, 2, '2025-12-05 19:04:15'),
-(3, 'Very comprehensive content, I learned a lot from this.', 4, 3, '2025-12-05 19:04:15'),
 (4, 'The audio quality is a bit low in some videos, please fix it.', 5, 1, '2025-12-05 19:04:15'),
 (6, 'Finally, I understood how Databases work with PHP.', 3, 1, '2025-12-05 19:04:15'),
 (97, 'The course content is exactly what I was looking for.', 8, 1, '2025-12-06 22:41:10'),
 (98, 'Great instructor, very clear voice and explanations.', 9, 2, '2025-12-06 22:41:10'),
-(99, 'I think the audio quality could be improved in section 3.', 10, 3, '2025-12-06 22:41:10'),
 (100, 'Perfect course for beginners, highly recommended.', 11, 1, '2025-12-06 22:41:10'),
 (101, 'The final project was challenging but very rewarding.', 12, 4, '2025-12-06 22:41:10'),
 (103, 'The pace of the videos is a bit too fast for me.', 14, 2, '2025-12-06 22:41:10'),
-(104, 'Amazing! learned a lot of new skills.', 15, 3, '2025-12-06 22:41:10'),
 (105, 'Not bad, but I expected more deep details.', 16, 1, '2025-12-06 22:41:10'),
 (106, 'Please update the source code files, links are broken.', 17, 4, '2025-12-06 22:41:10'),
 (107, 'One of the best courses I have taken so far.', 28, 2, '2025-12-06 22:41:10'),
 (108, 'Thank you for the quick support in the Q&A section.', 29, 1, '2025-12-06 22:41:10'),
 (112, 'Sound is not clear in video number 5.', 8, 2, '2025-12-06 22:41:10'),
-(113, 'Simple, direct, and straight to the point.', 9, 3, '2025-12-06 22:41:10'),
 (114, 'I needed more focus on the backend part.', 10, 4, '2025-12-06 22:41:10'),
 (115, 'Is there a certificate after completing this?', 11, 1, '2025-12-06 22:41:10'),
 (116, 'Great effort, looking forward to the next level.', 12, 2, '2025-12-06 22:41:10'),
 (118, 'Explained very well, thanks instructor!', 14, 4, '2025-12-06 22:41:10'),
 (119, 'Clear and concise explanations.', 15, 1, '2025-12-06 22:41:10'),
 (120, 'Theoretical part is too long, need more coding.', 16, 2, '2025-12-06 22:41:10'),
-(121, 'Thanks for sharing your experience with us.', 17, 3, '2025-12-06 22:41:10'),
 (122, 'This course saved me a lot of time learning self-study.', 28, 4, '2025-12-06 22:41:10'),
 (123, 'I suggest adding captions to the videos.', 29, 1, '2025-12-06 22:41:10'),
 (127, 'زي الزفت', 6, 2, '2025-12-08 16:47:12'),
 (128, 'ااااااااااااااااااااااااااااا', 6, 2, '2025-12-08 16:48:18'),
 (129, 'للللللللللاسفعغ35غ24ع356غ45غ45', 6, 2, '2025-12-08 17:23:34'),
 (130, '8888888888888888', 6, 4, '2025-12-08 17:23:50'),
-(131, 'عظيم عظيم', 28, 5, '2025-12-08 17:32:49');
+(131, 'عظيم عظيم', 28, 5, '2025-12-08 17:32:49'),
+(133, 'والله كورس زي الفل', 36, 5, '2026-11-24 12:40:52');
 
 -- --------------------------------------------------------
 
@@ -95,7 +91,6 @@ CREATE TABLE `courses` (
 INSERT INTO `courses` (`course_id`, `title`, `description`, `image`, `price`, `mentor_id`, `created_at`) VALUES
 (1, 'Full Stack Web Development', 'Learn PHP, MySQL, and Modern Frontend.', 'FullStack.webp', 2500.00, 1, '2025-12-05 17:31:05'),
 (2, 'UI/UX Design Fundamentals', 'Master Figma and Adobe XD.', 'Fundamentals-of-Solid-UIUX.webp', 1800.00, 2, '2025-12-05 17:31:05'),
-(3, 'Data Science with Python', 'Analyze data and build ML models.', 'Data Science with Python.webp', 3000.00, 6, '2025-12-05 17:31:05'),
 (4, 'Advanced Laravel Framework', 'Deep dive into Laravel architecture.', 'Advanced Laravel Framework.webp', 2200.00, 1, '2025-12-05 17:31:05'),
 (5, 'LINQ', 'LINQ to write Database Queries but using C# instead of SQL', 'Linq.webp', 170.00, 7, '2025-12-06 01:44:21');
 
@@ -121,7 +116,9 @@ INSERT INTO `enrollments` (`enrollment_id`, `user_id`, `course_id`, `enrollment_
 (4, 6, 2, '2025-12-08 01:32:04'),
 (6, 28, 5, '2025-12-08 02:03:22'),
 (7, 28, 1, '2025-12-08 02:03:25'),
-(8, 28, 2, '2025-12-08 18:32:35');
+(8, 28, 2, '2025-12-08 18:32:35'),
+(10, 6, 1, '2025-12-17 07:55:21'),
+(11, 36, 5, '2026-11-24 13:40:23');
 
 -- --------------------------------------------------------
 
@@ -190,8 +187,9 @@ INSERT INTO `users` (`user_id`, `username`, `email`, `password`, `phone`, `image
 (17, 'Ryan Howard', 'ryan@office.com', '123456', '01055556666', NULL, 'student', '2025-12-06 22:38:12'),
 (28, 'Michael Scott', 'michael66@office.com', '123456', '01011112222', NULL, 'student', '2025-12-06 22:39:15'),
 (29, 'Dwight Schrute', 'dwight66@office.com', '123456', '01122223333', NULL, 'student', '2025-12-06 22:39:15'),
-(33, 'mohammed saaed', 'saaed@gmail.com', '$2y$10$oMwfFBn3cn/QFqfQf4Ezl.FZKswoyahLiWA9Utl1RU/fqYegeQIUW', NULL, '1765144841_mDOY7h.jpg', 'student', '2025-12-07 17:49:38'),
-(34, 'saaed', 'saaed50@gmail.com', '12345678', '011121258', '1765144841_mDOY7h.jpg', 'student', '2025-12-07 22:00:41');
+(33, 'mohammed saaed', 'saaed@gmail.com', '$2y$10$oMwfFBn3cn/QFqfQf4Ezl.FZKswoyahLiWA9Utl1RU/fqYegeQIUW', '01233258564', '1765144841_mDOY7h.jpg', 'student', '2025-12-07 17:49:38'),
+(34, 'saaed', 'saaed50@gmail.com', '12345678', '011121258', '1765144841_mDOY7h.jpg', 'student', '2025-12-07 22:00:41'),
+(36, 'mohmoud hany', 'hani@gmail.com', '$2y$10$cGavwjBL8xwJ3ia9r7xasejCwEFg.I0TBpqwyHlh8sAvBq3s.vTUm', NULL, NULL, 'student', '2026-11-24 13:40:04');
 
 --
 -- Indexes for dumped tables
@@ -242,7 +240,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `comments`
 --
 ALTER TABLE `comments`
-  MODIFY `comment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=132;
+  MODIFY `comment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=134;
 
 --
 -- AUTO_INCREMENT for table `courses`
@@ -254,7 +252,7 @@ ALTER TABLE `courses`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `enrollment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `enrollment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `mentors`
@@ -266,7 +264,7 @@ ALTER TABLE `mentors`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
 
 --
 -- Constraints for dumped tables

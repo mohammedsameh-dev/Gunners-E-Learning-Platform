@@ -2,19 +2,12 @@
 ob_start();
 session_start();
 
-// ==========================================
-// Authentication Check
-// ==========================================
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     header("Location: ../login.php");
     exit;
 }
 
-include '../db.php';
-
-// ==========================================
-// Fetch Data
-// ==========================================
+require_once '../db.php';
 
 $courses_sql = "SELECT courses.*, mentors.name AS mentor_name 
                 FROM courses 
@@ -24,7 +17,7 @@ $courses_result = $conn->query($courses_sql);
 $mentors_sql = "SELECT * FROM mentors";
 $mentors_result = $conn->query($mentors_sql);
 
-$students_sql = "SELECT * FROM users";
+$students_sql = "SELECT user_id, username, email, phone, image, role, created_at FROM users WHERE role != 'admin'";
 $students_result = $conn->query($students_sql);
 
 $enrollments_sql = "SELECT 
@@ -37,11 +30,8 @@ $enrollments_sql = "SELECT
                     JOIN users ON enrollments.user_id = users.user_id
                     JOIN courses ON enrollments.course_id = courses.course_id
                     ORDER BY enrollments.enrollment_date DESC";
-
 $enrollments_result = $conn->query($enrollments_sql);
 ?>
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -49,29 +39,25 @@ $enrollments_result = $conn->query($enrollments_sql);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel</title>
-
-    <!-- Bootstrap CSS -->
     <link href="../CSS/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom Styles -->
     <link href="../CSS/admin_panel.css" rel="stylesheet">
 </head>
 
 <body>
-
-    <!-- Main Header Section -->
     <header class="main-header">
         <div class="container d-flex justify-content-between align-items-center">
             <h4 class="m-0 fw-bold text-danger">ADMIN CONTROL</h4>
             <div class="d-flex align-items-center gap-2">
-                <a href="../logout.php">
-                    <button class="btn btn-danger rounded-5" style="height: 60px; width: 150px">
-                        Logout
-                    </button>
+                <a href="../index.php" class="btn btn-outline-light rounded-5 d-flex align-items-center justify-content-center" style="height: 50px; width: 120px">
+                    Home
+                </a>
+                <a href="../logout.php" class="btn btn-danger rounded-5 d-flex align-items-center justify-content-center" style="height: 50px; width: 130px">
+                    Logout
                 </a>
             </div>
         </div>
     </header>
+
 
     <!-- Main Content Container -->
     <div class="container pb-5">
@@ -100,7 +86,7 @@ $enrollments_result = $conn->query($enrollments_sql);
                                 <!-- Course Image and Info -->
                                 <div class="d-flex gap-3 align-items-center mb-3">
                                     <div class="flex-shrink-0">
-                                        <?php if ($course['image']): ?>
+                                        <?php if (!empty($course['image'])): ?>
                                             <img src="../IMGS/Courses/<?php echo htmlspecialchars($course['image']); ?>"
                                                 class="course-img-placeholder" alt="Course Image">
                                         <?php else: ?>
@@ -109,7 +95,7 @@ $enrollments_result = $conn->query($enrollments_sql);
                                     </div>
                                     <div class="flex-grow-1 min-width-0">
                                         <h6 class="fw-bold mb-1 text-truncate text-white">
-                                            <?php echo htmlspecialchars($course['title']); ?>
+                                            <?php echo htmlspecialchars($course['title'] ?? ''); ?>
                                         </h6>
                                         <div class="small mb-1 course-mentor-name">
                                             👨‍🏫 <?php echo htmlspecialchars($course['mentor_name'] ?? 'Unknown'); ?>
@@ -122,8 +108,8 @@ $enrollments_result = $conn->query($enrollments_sql);
 
                                 <!-- Course Description -->
                                 <div class="small mb-3 flex-grow-1 course-description"
-                                    title="<?php echo htmlspecialchars($course['description']); ?>">
-                                    <?php echo htmlspecialchars($course['description']); ?>
+                                    title="<?php echo htmlspecialchars($course['description'] ?? ''); ?>">
+                                    <?php echo htmlspecialchars($course['description'] ?? ''); ?>
                                 </div>
 
                                 <!-- Course Footer -->
@@ -135,10 +121,10 @@ $enrollments_result = $conn->query($enrollments_sql);
                                         <a href="#" class="edit edit-btn" data-bs-toggle="modal"
                                             data-bs-target="#editCourseModal" data-type="course"
                                             data-id="<?php echo $course['course_id']; ?>"
-                                            data-title="<?php echo htmlspecialchars($course['title']); ?>"
+                                            data-title="<?php echo htmlspecialchars($course['title'] ?? ''); ?>"
                                             data-price="<?php echo $course['price']; ?>"
-                                            data-desc="<?php echo htmlspecialchars($course['description']); ?>"
-                                            data-mentor="<?php echo $course['mentor_id']; ?>"> [ ✏️ Edit ]
+                                            data-desc="<?php echo htmlspecialchars($course['description'] ?? ''); ?>"
+                                            data-mentor="<?php echo $course['mentor_id'] ?? ''; ?>"> [ ✏️ Edit ]
                                         </a>
                                         <button class="btn text-danger delete-btn dell" data-bs-toggle="modal"
                                             data-bs-target="#deleteCourseModal" data-id="<?php echo $course['course_id']; ?>"
@@ -183,7 +169,7 @@ $enrollments_result = $conn->query($enrollments_sql);
                                 <div class="avatar-circle avatar-lg">
                                     <?php if (!empty($mentor['image'])): ?>
                                         <img src="../IMGS/Mentors/<?php echo htmlspecialchars($mentor['image']); ?>"
-                                            alt="<?php echo htmlspecialchars($mentor['name']); ?>">
+                                            alt="<?php echo htmlspecialchars($mentor['name'] ?? ''); ?>">
                                     <?php else: ?>
                                         <span class="avatar-placeholder">👤</span>
                                     <?php endif; ?>
@@ -191,13 +177,13 @@ $enrollments_result = $conn->query($enrollments_sql);
                                 <!-- Mentor Info -->
                                 <div>
                                     <div class="fw-bold text-white fs-5">
-                                        <?php echo htmlspecialchars($mentor['name']); ?>
+                                        <?php echo htmlspecialchars($mentor['name'] ?? ''); ?>
                                     </div>
                                     <div class="small text-secondary mb-1">
                                         <span
                                             class="text-info"><?php echo htmlspecialchars($mentor['job_title'] ?? 'Mentor'); ?></span>
                                         <span class="mx-1 text-muted">|</span>
-                                        <?php echo htmlspecialchars($mentor['email']); ?>
+                                        <?php echo htmlspecialchars($mentor['email'] ?? ''); ?>
                                     </div>
                                     <div class="small">
                                         <span class="text-secondary me-3">
@@ -216,13 +202,14 @@ $enrollments_result = $conn->query($enrollments_sql);
                             <div class="action-links d-flex align-items-center">
                                 <a href="#" class="edit edit-btn" data-bs-toggle="modal" data-bs-target="#editMentorModal"
                                     data-type="mentor" data-id="<?php echo $mentor['mentor_id']; ?>"
-                                    data-name="<?php echo htmlspecialchars($mentor['name']); ?>"
-                                    data-email="<?php echo htmlspecialchars($mentor['email']); ?>"
-                                    data-phone="<?php echo htmlspecialchars($mentor['phone']); ?>"
-                                    data-job="<?php echo htmlspecialchars($mentor['job_title']); ?>"
-                                    data-linkedin="<?php echo htmlspecialchars($mentor['linkedin_link']); ?>">
+                                    data-name="<?php echo htmlspecialchars($mentor['name'] ?? ''); ?>"
+                                    data-email="<?php echo htmlspecialchars($mentor['email'] ?? ''); ?>"
+                                    data-phone="<?php echo htmlspecialchars($mentor['phone'] ?? ''); ?>"
+                                    data-job="<?php echo htmlspecialchars($mentor['job_title'] ?? ''); ?>"
+                                    data-linkedin="<?php echo htmlspecialchars($mentor['linkedin_link'] ?? ''); ?>">
                                     [ ✏️ Edit ]
                                 </a>
+
                                 <button class="btn text-danger delete-btn dell" data-bs-toggle="modal"
                                     data-bs-target="#deleteMentorModal" data-id="<?php echo $mentor['mentor_id']; ?>"
                                     data-type="mentor">
@@ -274,11 +261,11 @@ $enrollments_result = $conn->query($enrollments_sql);
                                     </td>
 
                                     <td class="fw-bold">
-                                        <?php echo htmlspecialchars($user['username']); ?>
+                                        <?php echo htmlspecialchars($user['username'] ?? ''); ?>
                                     </td>
 
                                     <td>
-                                        <?php echo htmlspecialchars($user['email']); ?>
+                                        <?php echo htmlspecialchars($user['email'] ?? ''); ?>
                                     </td>
 
                                     <td>
@@ -295,7 +282,7 @@ $enrollments_result = $conn->query($enrollments_sql);
                                     </td>
 
                                     <td>
-                                        <?php if ($user['role'] == 'admin'): ?>
+                                        <?php if (($user['role'] ?? '') === 'admin'): ?>
                                             <span class="badge-admin">Admin</span>
                                         <?php else: ?>
                                             <span class="badge-student">Student</span>
@@ -309,11 +296,12 @@ $enrollments_result = $conn->query($enrollments_sql);
                                     <td class="action-links">
                                         <a href="#" class="edit edit-btn" data-bs-toggle="modal" data-bs-target="#editUserModal"
                                             data-type="user" data-id="<?php echo $user['user_id']; ?>"
-                                            data-username="<?php echo htmlspecialchars($user['username']); ?>"
-                                            data-email="<?php echo htmlspecialchars($user['email']); ?>"
-                                            data-phone="<?php echo htmlspecialchars($user['phone']); ?>"
-                                            data-role="<?php echo $user['role']; ?>"> [ ✏️ Edit ]
+                                            data-username="<?php echo htmlspecialchars($user['username'] ?? ''); ?>"
+                                            data-email="<?php echo htmlspecialchars($user['email'] ?? ''); ?>"
+                                            data-phone="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>"
+                                            data-role="<?php echo htmlspecialchars($user['role'] ?? 'student'); ?>"> [ ✏️ Edit ]
                                         </a>
+
                                         <br>
                                         <button class="btn text-danger delete-btn dell" data-bs-toggle="modal"
                                             data-bs-target="#deleteUserModal" data-id="<?php echo $user['user_id']; ?>"
@@ -365,7 +353,7 @@ $enrollments_result = $conn->query($enrollments_sql);
                                     </td>
 
                                     <td class="fw-bold text-white">
-                                        👤 <?php echo htmlspecialchars($enroll['student_name']); ?>
+                                        👤 <?php echo htmlspecialchars($enroll['student_name'] ?? ''); ?>
                                     </td>
 
                                     <td class="text-white">
@@ -374,7 +362,7 @@ $enrollments_result = $conn->query($enrollments_sql);
                                                 <img src="../IMGS/Courses/<?php echo htmlspecialchars($enroll['course_image']); ?>"
                                                     class="rounded" width="30" height="30" style="object-fit: cover;">
                                             <?php endif; ?>
-                                            <span><?php echo htmlspecialchars($enroll['course_title']); ?></span>
+                                            <span><?php echo htmlspecialchars($enroll['course_title'] ?? ''); ?></span>
                                         </div>
                                     </td>
 
@@ -423,7 +411,9 @@ $enrollments_result = $conn->query($enrollments_sql);
          Scripts
          ========================================== -->
     <script src="../JS/bootstrap.bundle.min.js"></script>
-
+<script>
+    document.querySelectorAll('.modal').forEach(m => document.body.appendChild(m));
+</script>
     <script>
         // ==========================================
         // Form Submission Handler
@@ -434,10 +424,10 @@ $enrollments_result = $conn->query($enrollments_sql);
             'addUserForm', 'editUserForm'
         ];
 
-        formsIds.forEach(function (id) {
+        formsIds.forEach(function(id) {
             const form = document.getElementById(id);
             if (form) {
-                form.addEventListener('submit', function () {
+                form.addEventListener('submit', function() {
                     const btn = this.querySelector('button[type="submit"]');
                     if (btn) {
                         btn.disabled = true;
@@ -453,20 +443,17 @@ $enrollments_result = $conn->query($enrollments_sql);
         const deleteButtons = document.querySelectorAll('.delete-btn');
 
         deleteButtons.forEach(button => {
-            button.addEventListener('click', function () {
+            button.addEventListener('click', function() {
                 const id = this.getAttribute('data-id');
                 const type = this.getAttribute('data-type');
 
                 if (type === 'course') {
                     document.getElementById('delete_course_id').value = id;
-                }
-                else if (type === 'mentor') {
+                } else if (type === 'mentor') {
                     document.getElementById('delete_mentor_id').value = id;
-                }
-                else if (type === 'user') {
+                } else if (type === 'user') {
                     document.getElementById('delete_user_id').value = id;
-                }
-                else if (type === 'enrollment') {
+                } else if (type === 'enrollment') {
                     document.getElementById('delete_enrollment_id').value = id;
                 }
             });
@@ -478,7 +465,7 @@ $enrollments_result = $conn->query($enrollments_sql);
         const editButtons = document.querySelectorAll('.edit-btn');
 
         editButtons.forEach(button => {
-            button.addEventListener('click', function () {
+            button.addEventListener('click', function() {
                 const type = this.getAttribute('data-type');
 
                 if (type === 'course') {
@@ -487,16 +474,14 @@ $enrollments_result = $conn->query($enrollments_sql);
                     document.getElementById('edit_course_price').value = this.getAttribute('data-price');
                     document.getElementById('edit_course_description').value = this.getAttribute('data-desc');
                     document.getElementById('edit_course_mentor').value = this.getAttribute('data-mentor');
-                }
-                else if (type === 'mentor') {
+                } else if (type === 'mentor') {
                     document.getElementById('edit_mentor_id').value = this.getAttribute('data-id');
                     document.getElementById('edit_mentor_name').value = this.getAttribute('data-name');
                     document.getElementById('edit_mentor_email').value = this.getAttribute('data-email');
                     document.getElementById('edit_mentor_phone').value = this.getAttribute('data-phone');
                     document.getElementById('edit_mentor_job').value = this.getAttribute('data-job');
                     document.getElementById('edit_mentor_linkedin').value = this.getAttribute('data-linkedin');
-                }
-                else if (type === 'user') {
+                } else if (type === 'user') {
                     document.getElementById('edit_user_id').value = this.getAttribute('data-id');
                     document.getElementById('edit_user_name').value = this.getAttribute('data-username');
                     document.getElementById('edit_user_email').value = this.getAttribute('data-email');
@@ -510,7 +495,4 @@ $enrollments_result = $conn->query($enrollments_sql);
 </body>
 
 </html>
-
-<?php
-ob_end_flush();
-?>
+<?php ob_end_flush(); ?>

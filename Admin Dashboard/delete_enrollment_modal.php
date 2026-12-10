@@ -1,16 +1,33 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Protect file from unauthorized direct access
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
+    header("Location: ../login.php");
+    exit;
+}
+
 // ==========================================
 // Delete Enrollment Logic
 // ==========================================
-if (isset($_POST['delete_enrollment_id'])) {
-    if(isset($conn)) {
-        $id = $conn->real_escape_string($_POST['delete_enrollment_id']);
-        $sql = "DELETE FROM enrollments WHERE enrollment_id='$id'";
-        if ($conn->query($sql) === TRUE) {
-            echo "<script>window.location.href = 'admin_panel.php';</script>";
-            exit;
-        } else {
-            echo "<script>alert('Error: " . $conn->error . "');</script>";
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_enrollment_id'])) {
+    if (isset($conn)) {
+        $id = intval($_POST['delete_enrollment_id']);
+
+        if ($id > 0) {
+            $stmt = $conn->prepare("DELETE FROM enrollments WHERE enrollment_id = ?");
+            $stmt->bind_param("i", $id);
+
+            if ($stmt->execute()) {
+                $stmt->close();
+                header("Location: admin_panel.php");
+                exit;
+            } else {
+                echo "<script>alert('Error canceling enrollment.');</script>";
+            }
+            $stmt->close();
         }
     }
 }

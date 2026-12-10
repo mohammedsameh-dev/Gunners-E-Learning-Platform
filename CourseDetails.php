@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // ==========================================
 // Authentication Check
@@ -11,24 +13,42 @@ if (!isset($_SESSION['user_id'])) {
 
 include 'db.php';
 
-$user_id = $_SESSION['user_id'];
-$course_id = null;
-$course_data = null;
+$user_id       = intval($_SESSION['user_id']);
+$is_admin      = (($_SESSION['role'] ?? '') === 'admin');
+$course_id     = intval($_GET['course_id'] ?? 0);
+$course_data   = null;
 $comment_error = '';
 
 // ==========================================
-// Get Course Data
+// Get Course Data & Verify Enrollment
 // ==========================================
-if (isset($_GET['course_id'])) {
-    $course_id = mysqli_real_escape_string($conn, $_GET['course_id']);
+if ($course_id > 0) {
+    $stmt = $conn->prepare("SELECT * FROM courses WHERE course_id = ? LIMIT 1");
+    $stmt->bind_param("i", $course_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-    $course_query = "SELECT * FROM courses WHERE course_id = '$course_id'";
-    $result = mysqli_query($conn, $course_query);
-    if (mysqli_num_rows($result) > 0) {
-        $course_data = mysqli_fetch_assoc($result);
+    if ($result->num_rows > 0) {
+        $course_data = $result->fetch_assoc();
     } else {
+        $stmt->close();
         header("Location: Enrollments.php");
         exit;
+    }
+    $stmt->close();
+
+    // Ensure student is enrolled in this course (admins bypass this check)
+    if (!$is_admin) {
+        $enroll_stmt = $conn->prepare("SELECT enrollment_id FROM enrollments WHERE user_id = ? AND course_id = ? LIMIT 1");
+        $enroll_stmt->bind_param("ii", $user_id, $course_id);
+        $enroll_stmt->execute();
+        $is_enrolled = $enroll_stmt->get_result()->num_rows > 0;
+        $enroll_stmt->close();
+
+        if (!$is_enrolled) {
+            header("Location: Enrollments.php");
+            exit;
+        }
     }
 } else {
     header("Location: Enrollments.php");
@@ -38,30 +58,31 @@ if (isset($_GET['course_id'])) {
 // ==========================================
 // Handle Comment Submission
 // ==========================================
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['comment_content'])) {
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['comment_content'])) {
     $content = trim($_POST['comment_content']);
 
     if (empty($content)) {
         $comment_error = "Comment cannot be empty.";
     } else {
-        $created_at = date('Y-m-d H:i:s'); 
-        $safe_content = mysqli_real_escape_string($conn, $content);
+        $created_at = date('Y-m-d H:i:s');
 
-        $insert_query = "INSERT INTO comments (content, user_id, course_id, created_at) 
-                         VALUES ('$safe_content', '$user_id', '$course_id', '$created_at')";
+        $insert_stmt = $conn->prepare("INSERT INTO comments (content, user_id, course_id, created_at) VALUES (?, ?, ?, ?)");
+        $insert_stmt->bind_param("siis", $content, $user_id, $course_id, $created_at);
 
-        if (mysqli_query($conn, $insert_query)) {
+        if ($insert_stmt->execute()) {
+            $insert_stmt->close();
             header("Location: CourseDetails.php?course_id=" . $course_id . "&success=1");
-            exit; 
+            exit;
         } else {
-            $comment_error = "Error saving comment: " . mysqli_error($conn);
+            $comment_error = "Error saving comment.";
         }
+        $insert_stmt->close();
     }
 }
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -81,31 +102,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['comment_content'])) {
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 shadow-sm fixed-top">
-        <div class="container d-flex justify-content-between align-items-center">
-            <div class="navbar-brand fw-bold" href="#">
-                <img src="IMGS/Logos/logo.svg" style="height: 40px" alt="Logo" />
-            </div>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="mainNav">
-                <ul class="navbar-nav mx-auto gap-lg-4">
-                    <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
-                    <li class="nav-item"><a class="nav-link" href="Mentors.php">Mentor</a></li>
-                    <li class="nav-item"><a class="nav-link" href="Courses.php">Courses</a></li>
-                    <li class="nav-item"><a class="nav-link" href="Comments.php">Testimonials</a></li>
-                </ul>
-                <ul class="navbar-nav mx-auto gap-lg-4 d-flex justify-content-center align-items-center">
-                    <li class="nav-item"><a class="nav-link active" href="Enrollments.php">Enrollments</a></li>
-                    <li class="nav-item"><a class="nav-link" href="Profile.php">Profile</a></li>
-                    <a href="logout.php">
-                        <button class="btn btn-danger rounded-5" style="height: 60px; width: 150px">Logout</button>
-                    </a>
-                </ul>
-            </div>
-        </div>
-    </nav>
+<?php include './components/navbar.php'; ?>
 
     <div class="container my-5 pt-5">
         <h1 class="mb-2 mt-5">Course Page: <?php echo htmlspecialchars($course_data['title']); ?></h1>
@@ -129,7 +126,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['comment_content'])) {
                 </div>
             <?php endif; ?>
 
-            <form method="POST" action="CourseDetails.php?course_id=<?php echo htmlspecialchars($course_id); ?>">
+            <form method="POST" action="CourseDetails.php?course_id=<?php echo $course_id; ?>">
                 <div class="mb-3">
                     <label for="comment_content" class="form-label fw-bold">Your Comment:</label>
                     <textarea class="form-control" id="comment_content" name="comment_content" rows="5" required

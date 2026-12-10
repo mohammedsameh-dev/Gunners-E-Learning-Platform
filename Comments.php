@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+  session_start();
+}
 // ==========================================
 // COMMENTS/TESTIMONIALS PAGE
 // ==========================================
@@ -11,7 +13,7 @@ include 'db.php';
 // ==========================================
 function getImageSource($image, $username)
 {
-  $image_path = "IMGS/Users/" . $image;
+  $image_path = "IMGS/Users/" . basename($image ?? '');
   if (!empty($image) && file_exists($image_path)) {
     return $image_path;
   }
@@ -19,60 +21,77 @@ function getImageSource($image, $username)
 }
 
 // ==========================================
-// 1. Setup Pagination
+// 1. Setup Pagination & Filtering
 // ==========================================
-
 $comments_per_page = 9;
-$current_page = 1;
+$raw_course_name   = trim($_GET['course_name'] ?? '');
+$course_filter     = htmlspecialchars($raw_course_name);
+$has_filter        = !empty($raw_course_name);
+$search_param      = "%" . $raw_course_name . "%";
 
 // ==========================================
-// 2. Handle Filtering
+// 2. Get Total Comments Count
 // ==========================================
-
-$course_filter = "";
-$where_clause = "";
-
-if (isset($_GET['course_name']) && !empty($_GET['course_name'])) {
-  $course_search = $conn->real_escape_string($_GET['course_name']);
-  $where_clause = " WHERE co.title LIKE '%$course_search%' ";
-  $course_filter = htmlspecialchars($_GET['course_name']);
+if ($has_filter) {
+  $count_stmt = $conn->prepare("
+      SELECT COUNT(c.comment_id) as total_count
+      FROM comments c
+      JOIN users u ON c.user_id = u.user_id
+      JOIN courses co ON c.course_id = co.course_id 
+      WHERE co.title LIKE ?
+  ");
+  $count_stmt->bind_param("s", $search_param);
+} else {
+  $count_stmt = $conn->prepare("
+      SELECT COUNT(c.comment_id) as total_count
+      FROM comments c
+      JOIN users u ON c.user_id = u.user_id
+      JOIN courses co ON c.course_id = co.course_id
+  ");
 }
 
-// ==========================================
-// Get Total Comments Count
-// ==========================================
+$count_stmt->execute();
+$total_comments = (int)($count_stmt->get_result()->fetch_assoc()['total_count'] ?? 0);
+$count_stmt->close();
 
-$count_sql = "
-    SELECT COUNT(c.comment_id) as total_count
-    FROM comments c
-    JOIN users u ON c.user_id = u.user_id
-    JOIN courses co ON c.course_id = co.course_id 
-    {$where_clause}
-";
-
-$count_result = $conn->query($count_sql);
-$total_comments = $count_result->fetch_assoc()['total_count'];
 $comments_loaded = $comments_per_page;
 
 // ==========================================
-// Fetch Initial Comments
+// 3. Fetch Initial Comments
 // ==========================================
+if ($has_filter) {
+  $stmt = $conn->prepare("
+      SELECT 
+          c.content, 
+          u.username,
+          u.image,
+          co.title 
+      FROM comments c
+      JOIN users u ON c.user_id = u.user_id
+      JOIN courses co ON c.course_id = co.course_id 
+      WHERE co.title LIKE ?
+      ORDER BY c.created_at DESC
+      LIMIT ?
+  ");
+  $stmt->bind_param("si", $search_param, $comments_per_page);
+} else {
+  $stmt = $conn->prepare("
+      SELECT 
+          c.content, 
+          u.username,
+          u.image,
+          co.title 
+      FROM comments c
+      JOIN users u ON c.user_id = u.user_id
+      JOIN courses co ON c.course_id = co.course_id 
+      ORDER BY c.created_at DESC
+      LIMIT ?
+  ");
+  $stmt->bind_param("i", $comments_per_page);
+}
 
-$sql = "
-    SELECT 
-        c.content, 
-        u.username,
-        u.image,
-        co.title 
-    FROM comments c
-    JOIN users u ON c.user_id = u.user_id
-    JOIN courses co ON c.course_id = co.course_id 
-    {$where_clause}
-    ORDER BY c.created_at DESC
-    LIMIT {$comments_per_page}
-";
-
-$result = $conn->query($sql);
+$stmt->execute();
+$result = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
@@ -90,63 +109,7 @@ $result = $conn->query($sql);
 </head>
 
 <body>
-  <!-- Navigation -->
-  <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 shadow-sm fixed-top">
-    <div class="container d-flex justify-content-between align-items-center">
-      <!-- Logo -->
-      <a class="navbar-brand fw-bold" href="index.php">
-        <img src="IMGS/Logos/logo.svg" style="height: 40px" alt="Logo" />
-      </a>
-
-      <!-- Hamburger Menu Button -->
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <!-- Navigation Menu -->
-      <div class="collapse navbar-collapse" id="mainNav">
-
-        <ul class="navbar-nav mx-auto gap-lg-4">
-          <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="Mentors.php">Mentor</a></li>
-          <li class="nav-item"><a class="nav-link" href="Courses.php">Courses</a></li>
-          <li class="nav-item"><a class="nav-link" href="Comments.php">Testimonials</a></li>
-        </ul>
-
-        <?php if (isset($_SESSION['user_id'])): ?>
-
-          <ul class="navbar-nav mx-auto gap-lg-4 d-flex justify-content-center align-items-center">
-            <li class="nav-item"><a class="nav-link" href="Enrollments.php">Enrollments</a></li>
-            <li class="nav-item"><a class="nav-link" href="Profile.php">Profile</a></li>
-
-            <a href="logout.php">
-              <button class="btn btn-danger rounded-5" style="height: 60px; width: 150px">
-                Logout
-              </button>
-            </a>
-          </ul>
-
-        <?php else: ?>
-
-          <div class="d-flex gap-2">
-            <a href="register.php">
-              <button class="btn btn-primary rounded-5" style="height: 60px; width: 150px">
-                Sign Up
-              </button>
-            </a>
-            <a href="login.php">
-              <button class="btn btn-outline-dark rounded-5" style="height: 60px; width: 150px">
-                Login
-              </button>
-            </a>
-          </div>
-
-        <?php endif; ?>
-
-      </div>
-    </div>
-  </nav>
+  <?php include './components/navbar.php'; ?>
 
   <!-- Main Container -->
   <div class="container my-5 pt-5">
@@ -155,7 +118,7 @@ $result = $conn->query($sql);
     <!-- Filter Section -->
     <div class="row mb-5">
       <div class="col-12 text-center justify-content-center d-flex">
-        <form action="" method="GET" class="form-inline ">
+        <form action="" method="GET" class="form-inline">
           <label class="mr-2 font-weight-bold">Filter by Course Name:</label>
           <input type="text" name="course_name" class="form-control mr-2" placeholder="e.g. Web Development"
             value="<?php echo $course_filter; ?>">
@@ -174,7 +137,7 @@ $result = $conn->query($sql);
           <div class="col-lg-4 col-md-6 mb-4">
             <div class="testimonial-box">
               <div class="text-center">
-                <img src="<?php echo $img_src; ?>" alt="<?php echo htmlspecialchars($row['username']); ?>"
+                <img src="<?php echo htmlspecialchars($img_src); ?>" alt="<?php echo htmlspecialchars($row['username']); ?>"
                   class="user-image">
               </div>
               <p class="comment-content">"<?php echo htmlspecialchars($row['content']); ?>"</p>
@@ -196,7 +159,7 @@ $result = $conn->query($sql);
       <div class="row my-4">
         <div class="col-12 text-center">
           <button id="load-more-btn" class="btn btn-lg btn-outline-primary" data-offset="<?php echo $comments_loaded; ?>"
-            data-limit="<?php echo $comments_per_page; ?>" data-filter="<?php echo htmlspecialchars($course_filter); ?>">
+            data-limit="<?php echo $comments_per_page; ?>" data-filter="<?php echo $course_filter; ?>">
             Show More (<?php echo $total_comments - $comments_loaded; ?> remaining)
           </button>
         </div>
@@ -204,69 +167,7 @@ $result = $conn->query($sql);
     <?php endif; ?>
   </div>
 
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <!-- Top Row: Logo, Links, and Contact Info -->
-      <div class="row up py-4 g-4">
-        <!-- Logo and Social Media -->
-        <div class="col-lg-4 col-md-6 col-12">
-          <div class="img3 mb-3">
-            <img src="IMGS/Logos/logo.svg" alt="Logo" width="140" />
-          </div>
-          <div class="d-flex gap-3">
-            <img src="IMGS/Logos/facebook-5214.png" alt="Facebook" class="social-icon" />
-            <img src="IMGS/Logos/twitter-99.png" alt="Twitter" class="social-icon" />
-            <img src="IMGS/Logos/black-instagram-logo-3497.png" alt="Instagram" class="social-icon" />
-          </div>
-        </div>
-
-        <!-- Navigation Links -->
-        <div class="col-lg-4 col-md-6 col-12">
-          <h5 class="footer-title">Links</h5>
-          <nav class="d-flex flex-column">
-            <a href="index.php" class="footerLinks py-1">Home</a>
-            <a href="Courses.php" class="footerLinks py-1">Courses</a>
-            <a href="Mentors.php" class="footerLinks py-1">Mentor</a>
-            <a href="Comments.php" class="footerLinks py-1">Testimonial</a>
-          </nav>
-        </div>
-
-        <!-- Contact Information -->
-        <div class="col-lg-4 col-md-6 col-12">
-          <h5 class="footer-title">Contact</h5>
-          <div class="d-flex align-items-start gap-2 py-1">
-            <img src="IMGS/Logos/location-2952.png" alt="Location" width="20" />
-            <small>925 Filbert Street Pennsylvania 18072</small>
-          </div>
-          <div class="d-flex align-items-start gap-2 py-1">
-            <img src="IMGS/Logos/phone-3114.png" alt="Phone" width="20" />
-            <small>+45 3411-4411</small>
-          </div>
-          <div class="d-flex align-items-start gap-2 py-1">
-            <img src="IMGS/Logos/folder-1437.png" alt="Email" width="20" />
-            <small>info@gmail.com</small>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Row: Copyright and Legal Links -->
-      <div class="down py-3 border-top d-flex align-items-center justify-content-between flex-wrap">
-        <div class="mb-2">
-          <small class="text-muted">@2025 Agency. All Rights Reserved by GetNextJsTemplates.com</small>
-        </div>
-
-        <div class="d-flex gap-3 mb-2">
-          <a href="#" class="footerLinks small">Privacy policy</a>
-          <a href="#" class="footerLinks small">Terms &amp; conditions</a>
-        </div>
-
-        <div class="mb-2">
-          <small class="text-muted">Distributed by ThemeWagon</small>
-        </div>
-      </div>
-    </div>
-  </footer>
+  <?php include_once("./components/footer.php"); ?>
 
   <!-- JavaScript -->
   <script>
@@ -322,4 +223,7 @@ $result = $conn->query($sql);
 
 </html>
 
-<?php $conn->close(); ?>
+<?php
+$stmt->close();
+$conn->close();
+?>

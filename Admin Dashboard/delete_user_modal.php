@@ -1,20 +1,35 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Protect file from unauthorized direct access
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
+    header("Location: ../login.php");
+    exit;
+}
+
 // ==========================================
 // Delete User Logic
 // ==========================================
-if (isset($_POST['delete_user_id'])) {
-    $id = $conn->real_escape_string($_POST['delete_user_id']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_user_id'])) {
+    $id = intval($_POST['delete_user_id']);
 
-    if ($id == $_SESSION['user_id']) {
-        echo "<script>alert('You cannot delete your own account while logged in!');</script>";
-    } else {
-        $sql = "DELETE FROM users WHERE user_id='$id'";
-
-        if ($conn->query($sql) === TRUE) {
-            header("Location: admin_panel.php");
-            exit;
+    if ($id > 0) {
+        if ($id === intval($_SESSION['user_id'])) {
+            echo "<script>alert('You cannot delete your own account while logged in!');</script>";
         } else {
-            echo "<script>alert('Error deleting user: " . $conn->error . "');</script>";
+            $stmt = $conn->prepare("DELETE FROM users WHERE user_id = ?");
+            $stmt->bind_param("i", $id);
+
+            if ($stmt->execute()) {
+                $stmt->close();
+                header("Location: admin_panel.php");
+                exit;
+            } else {
+                echo "<script>alert('Error deleting user.');</script>";
+            }
+            $stmt->close();
         }
     }
 }

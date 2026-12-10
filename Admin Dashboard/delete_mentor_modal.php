@@ -1,17 +1,32 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Protect file from unauthorized direct access
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
+    header("Location: ../login.php");
+    exit;
+}
+
 // ==========================================
 // Delete Mentor Logic
 // ==========================================
-if (isset($_POST['delete_mentor_id'])) {
-    $id = $conn->real_escape_string($_POST['delete_mentor_id']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_mentor_id'])) {
+    $id = intval($_POST['delete_mentor_id']);
 
-    $sql = "DELETE FROM mentors WHERE mentor_id='$id'";
+    if ($id > 0) {
+        $stmt = $conn->prepare("DELETE FROM mentors WHERE mentor_id = ?");
+        $stmt->bind_param("i", $id);
 
-    if ($conn->query($sql) === TRUE) {
-        header("Location: admin_panel.php");
-        exit;
-    } else {
-        echo "<script>alert('Error deleting mentor: " . $conn->error . "');</script>";
+        if ($stmt->execute()) {
+            $stmt->close();
+            header("Location: admin_panel.php");
+            exit;
+        } else {
+            echo "<script>alert('Error deleting mentor.');</script>";
+        }
+        $stmt->close();
     }
 }
 ?>

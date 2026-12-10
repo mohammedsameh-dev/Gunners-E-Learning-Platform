@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+  session_start();
+}
 include 'db.php';
 
 // ==========================================
@@ -10,20 +12,24 @@ if (!isset($_SESSION['user_id'])) {
   exit;
 }
 
-$user_id = $_SESSION['user_id'];
+$user_id = intval($_SESSION['user_id']);
 
 // ==========================================
 // Fetch User Data
 // ==========================================
-$sql = "SELECT * FROM users WHERE user_id = '$user_id'";
-$result = $conn->query($sql);
+$stmt = $conn->prepare("SELECT user_id, username, email, phone, role, image FROM users WHERE user_id = ? LIMIT 1");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$result = $stmt->get_result();
 
 if ($result->num_rows > 0) {
   $user = $result->fetch_assoc();
 } else {
-  echo "User not found!";
+  $stmt->close();
+  header("Location: logout.php");
   exit;
 }
+$stmt->close();
 ?>
 
 <!DOCTYPE html>
@@ -38,41 +44,14 @@ if ($result->num_rows > 0) {
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 shadow-sm fixed-top">
-    <div class="container d-flex justify-content-between align-items-center">
-      <a class="navbar-brand fw-bold" href="index.php">
-        <img src="IMGS/Logos/logo.svg" style="height: 40px" alt="Logo" />
-      </a>
-
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav mx-auto gap-lg-4">
-          <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="Mentors.php">Mentor</a></li>
-          <li class="nav-item"><a class="nav-link" href="Courses.php">Courses</a></li>
-          <li class="nav-item"><a class="nav-link" href="Comments.php">Testimonials</a></li>
-        </ul>
-
-        <ul class="navbar-nav mx-auto gap-lg-4 d-flex justify-content-center align-items-center">
-          <li class="nav-item"><a class="nav-link" href="Enrollments.php">Enrollments</a></li>
-          <li class="nav-item"><a class="nav-link" href="Profile.php">Profile</a></li>
-          <a href="logout.php">
-            <button class="btn btn-danger rounded-5" style="height: 60px; width: 150px">Logout</button>
-          </a>
-        </ul>
-      </div>
-    </div>
-  </nav>
+  <?php include './components/navbar.php'; ?>
 
   <div class="profile-card" style="margin-top: 120px;">
     <?php if (!empty($user['image'])): ?>
-      <img src="IMGS/Users/<?php echo htmlspecialchars($user['image']); ?>" class="profile-img mb-3"
-        style="object-fit:cover;" />
+      <img src="IMGS/Users/<?php echo htmlspecialchars(basename($user['image'])); ?>" class="profile-img mb-3"
+        style="object-fit:cover;" alt="Profile Image" />
     <?php else: ?>
-      <img src="IMGS/Logos/User avatar.png" class="profile-img mb-3" />
+      <img src="IMGS/Logos/User avatar.png" class="profile-img mb-3" alt="Default Avatar" />
     <?php endif; ?>
 
     <h2 class="fw-bold">
@@ -95,12 +74,12 @@ if ($result->num_rows > 0) {
 
   </div>
 
-  <div class="modal fade" id="editModal">
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">Edit Profile</h5>
-          <button class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
 
         <form action="update_profile.php" method="POST" enctype="multipart/form-data">
@@ -109,7 +88,7 @@ if ($result->num_rows > 0) {
             <div class="mb-3">
               <label class="small text-secondary">Username</label>
               <input class="form-control" type="text" name="username"
-                value="<?php echo htmlspecialchars($user['username']); ?>" required />
+                value="<?php echo htmlspecialchars($user['username']); ?>" required minlength="3" />
             </div>
 
             <div class="mb-3">
@@ -120,21 +99,23 @@ if ($result->num_rows > 0) {
 
             <div class="mb-3">
               <label class="small text-secondary">Phone</label>
-              <input class="form-control" type="text" name="phone"
-                value="<?php echo htmlspecialchars($user['phone']); ?>" />
+              <input class="form-control" type="tel" name="phone" pattern="^\+?[0-9]{7,15}$"
+                title="Enter a valid phone number (7 to 15 digits)"
+                value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>" />
+
             </div>
 
             <div class="mb-3">
               <label class="small text-secondary">New Password (leave blank to keep current)</label>
-              <input class="form-control" type="password" name="password" placeholder="Enter new password" />
+              <input class="form-control" type="password" name="password" placeholder="Enter new password" minlength="8" />
             </div>
 
             <div class="mb-3">
               <label class="small text-secondary">Profile Image</label>
-              <input class="form-control" type="file" name="user_image" accept="image/*" />
+              <input class="form-control" type="file" name="user_image" accept="image/jpeg,image/png,image/gif,image/webp" />
             </div>
 
-            <input type="hidden" name="user_id" value="<?php echo $user['user_id']; ?>">
+            <input type="hidden" name="user_id" value="<?php echo (int)$user['user_id']; ?>">
           </div>
 
           <div class="modal-footer">
@@ -145,7 +126,6 @@ if ($result->num_rows > 0) {
       </div>
     </div>
   </div>
-
 
   <!-- Footer -->
   <footer>
@@ -215,3 +195,4 @@ if ($result->num_rows > 0) {
 </body>
 
 </html>
+<?php $conn->close(); ?>

@@ -1,78 +1,70 @@
 <?php
-// ==========================================
-// LOGIN FORM PROCESSING
-// ==========================================
+session_start();
 
-session_start(); 
+if (isset($_SESSION['user_id'])) {
+    if (($_SESSION['role'] ?? '') === 'admin') {
+        header("Location: Admin Dashboard/admin_panel.php");
+    } else {
+        header("Location: index.php");
+    }
+    exit;
+}
 
-if (isset($_POST['Login'])) {
-    
-    // Include database connection
-    include("db.php");
+$email = "";
+$email_error = $password_error = $login_error = "";
+$success_msg = isset($_GET['registered']) ? "Account created successfully! Please login." : "";
 
-    // ==========================================
-    // Get Form Input
-    // ==========================================
-    $Email = mysqli_real_escape_string($conn, trim($_POST['user-email'])); 
-    $Password = mysqli_real_escape_string($conn, trim($_POST['user-password']));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['Login'])) {
+    require_once("db.php");
 
-    $errors = 0;
-    $email_error = $password_error = $login_error = "";
+    $email = strtolower(trim($_POST['user-email'] ?? ''));
+    $password = $_POST['user-password'] ?? '';
+    $is_valid = true;
 
-    // ==========================================
-    // Validate Input Fields
-    // ==========================================
-    if (empty($Email)) {
-        $email_error = '<p id="errors" style="color:red">Please enter your email</p>';
-        $errors = 1;
+    if (empty($email)) {
+        $email_error = "Please enter your email";
+        $is_valid = false;
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $email_error = "Please enter a valid email format";
+        $is_valid = false;
     }
 
-    if (empty($Password)) {
-        $password_error = '<p id="errors" style="color:red">Please enter your password</p>';
-        $errors = 1;
+    if (empty($password)) {
+        $password_error = "Please enter your password";
+        $is_valid = false;
     }
 
-    // ==========================================
-    // Verify Credentials
-    // ==========================================
-    if ($errors == 0) {
-        $query = "SELECT * FROM users WHERE email = '$Email'"; 
-        $result = mysqli_query($conn, $query);
+    if ($is_valid) {
+        $stmt = $conn->prepare("SELECT user_id, username, email, password, role FROM users WHERE email = ? LIMIT 1");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
-        if (mysqli_num_rows($result) == 1) {
-            $user = mysqli_fetch_assoc($result);
+        if ($result->num_rows > 0) {
+            $user = $result->fetch_assoc();
 
-            // Check if password matches
-            if (password_verify($Password, $user['password']) || $Password == $user['password']) { 
-                
-                // ==========================================
-                // Set Session Data
-                // ==========================================
+            if (password_verify($password, $user['password'])) {
+                session_regenerate_id(true);
+
                 $_SESSION['user_id'] = $user['user_id'];
                 $_SESSION['user_name'] = $user['username'];
                 $_SESSION['user_email'] = $user['email'];
                 $_SESSION['role'] = $user['role'];
 
-                // ==========================================
-                // Redirect Based on Role
-                // ==========================================
-                if($user['role'] == 'admin'){
+                if ($user['role'] === 'admin') {
                     header("Location: Admin Dashboard/admin_panel.php");
                 } else {
                     header("Location: index.php");
                 }
                 exit;
-
-            } else {
-                $login_error = '<p id="errors" style="color:red">Incorrect password</p>';
             }
-        } else {
-            $login_error = '<p id="errors" style="color:red">Email not found</p>';
         }
+
+        $login_error = "Invalid email or password";
+        $stmt->close();
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -80,25 +72,33 @@ if (isset($_POST['Login'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="CSS/login.css">
     <link rel="stylesheet" href="CSS/bootstrap.min.css">
+    <link rel="stylesheet" href="CSS/login.css">
 </head>
 <body>
     <section class="main-sec">
         <h2>E-learning <span><i class="fa-solid fa-circle"></i></span></h2>
         
-        <?php if(!empty($login_error)) echo $login_error; ?>
+        <?php if (!empty($success_msg)): ?>
+            <p class="success-msg" style="color:green"><?= htmlspecialchars($success_msg) ?></p>
+        <?php endif; ?>
+
+        <?php if (!empty($login_error)): ?>
+            <p class="error-msg" style="color:red"><?= htmlspecialchars($login_error) ?></p>
+        <?php endif; ?>
         
         <form action="" method="post">
-            <input type="email" name="user-email" id="user-email" placeholder="Email Address" value="<?php if(isset($Email)) echo htmlspecialchars($Email); ?>">
-            <?php if(!empty($email_error)) echo $email_error; ?>
+            <input type="email" name="user-email" id="user-email" placeholder="Email Address" value="<?= htmlspecialchars($email) ?>">
+            <?php if (!empty($email_error)): ?>
+                <p class="error-msg" style="color:red"><?= htmlspecialchars($email_error) ?></p>
+            <?php endif; ?>
 
             <input type="password" name="user-password" id="user-password" placeholder="Password">
-            <?php if(!empty($password_error)) echo $password_error; ?>
+            <?php if (!empty($password_error)): ?>
+                <p class="error-msg" style="color:red"><?= htmlspecialchars($password_error) ?></p>
+            <?php endif; ?>
 
-            <p> 
-               Continue as a  <a href="index.php" class="reg-link">guest</a>
-            </p>
+            <p>Continue as a <a href="index.php" class="reg-link">guest</a></p>
             <input class="submit-btn" type="submit" name="Login" value="Login">
         </form>
         

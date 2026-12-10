@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+  session_start();
+}
 
 // ==========================================
 // Authentication Check
@@ -11,25 +13,28 @@ if (!isset($_SESSION['user_id'])) {
 
 include 'db.php';
 
-$user_id = $_SESSION['user_id'];
+$user_id = intval($_SESSION['user_id']);
 
 // ==========================================
 // Fetch User Enrolled Courses
 // ==========================================
-$query = "SELECT 
-            courses.*, 
-            mentors.name AS mentor_name, 
-            enrollments.enrollment_date 
-          FROM enrollments 
-          JOIN courses ON enrollments.course_id = courses.course_id 
-          LEFT JOIN mentors ON courses.mentor_id = mentors.mentor_id 
-          WHERE enrollments.user_id = '$user_id'";
-
-$my_courses = mysqli_query($conn, $query);
+$stmt = $conn->prepare("
+    SELECT 
+        courses.*, 
+        mentors.name AS mentor_name, 
+        enrollments.enrollment_date 
+    FROM enrollments 
+    JOIN courses ON enrollments.course_id = courses.course_id 
+    LEFT JOIN mentors ON courses.mentor_id = mentors.mentor_id 
+    WHERE enrollments.user_id = ?
+");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$my_courses = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
   <meta charset="UTF-8">
@@ -43,46 +48,22 @@ $my_courses = mysqli_query($conn, $query);
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-lg bg-white navbar-light py-3 shadow-sm fixed-top">
-    <div class="container d-flex justify-content-between align-items-center">
-      <a class="navbar-brand fw-bold" href="index.php">
-        <img src="IMGS/Logos/logo.svg" style="height: 40px" alt="Logo" />
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav mx-auto gap-lg-4">
-          <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="Mentors.php">Mentor</a></li>
-          <li class="nav-item"><a class="nav-link" href="Courses.php">Courses</a></li>
-          <li class="nav-item"><a class="nav-link" href="Comments.php">Testimonials</a></li>
-        </ul>
-        <ul class="navbar-nav mx-auto gap-lg-4 d-flex justify-content-center align-items-center">
-          <li class="nav-item"><a class="nav-link active" href="Enrollments.php">Enrollments</a></li>
-          <li class="nav-item"><a class="nav-link" href="Profile.php">Profile</a></li>
-          <a href="logout.php">
-            <button class="btn btn-danger rounded-5" style="height: 60px; width: 150px">Logout</button>
-          </a>
-        </ul>
-      </div>
-    </div>
-  </nav>
+  <?php include './components/navbar.php'; ?>
 
   <div class="container my-5 pt-5">
     <h1 class="mb-4 mt-5">My Enrolled Courses</h1>
 
     <div class="row">
-      <?php if (mysqli_num_rows($my_courses) > 0): ?>
+      <?php if ($my_courses->num_rows > 0): ?>
 
-        <?php while ($course = mysqli_fetch_assoc($my_courses)) { ?>
+        <?php while ($course = $my_courses->fetch_assoc()): ?>
           <div class="col-lg-3 col-md-6 col-12 mb-4">
             <div class="card p-0 shadow-sm h-100">
               <div class="image-container">
                 <?php if (!empty($course['image'])): ?>
-                  <img src="IMGS/Courses/<?php echo $course['image']; ?>" class="course-image">
+                  <img src="IMGS/Courses/<?php echo htmlspecialchars(basename($course['image'])); ?>" class="course-image" alt="Course Image">
                 <?php else: ?>
-                  <img src="IMGS/Logos/empty-cart.png" class="course-image">
+                  <img src="IMGS/Logos/empty-cart.png" class="course-image" alt="Default Image">
                 <?php endif; ?>
 
                 <div class="badge-best-seller">ENROLLED</div>
@@ -103,18 +84,18 @@ $my_courses = mysqli_query($conn, $query);
 
                 <div class="d-grid mt-3">
                   <a
-                    href="CourseDetails.php?course_id=<?php echo htmlspecialchars($course['course_id']); ?>"
+                    href="CourseDetails.php?course_id=<?php echo (int)$course['course_id']; ?>"
                     class="btn btn-primary btn-sm">Go to Class</a>
-                  </div>
+                </div>
 
               </div>
             </div>
           </div>
-        <?php } ?>
+        <?php endwhile; ?>
 
       <?php else: ?>
         <div class="col-12 text-center py-5">
-          <img src="IMGS/Logos/empty-cart.png" width="200">
+          <img src="IMGS/Logos/empty-cart.png" width="200" alt="Empty">
           <h3 class="text-muted mt-3">You haven't enrolled in any courses yet.</h3>
           <a href="Courses.php" class="btn btn-outline-primary mt-3">Browse Courses</a>
         </div>
@@ -190,3 +171,7 @@ $my_courses = mysqli_query($conn, $query);
 </body>
 
 </html>
+<?php
+$stmt->close();
+$conn->close();
+?>

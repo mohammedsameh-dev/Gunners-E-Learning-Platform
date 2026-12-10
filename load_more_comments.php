@@ -10,7 +10,7 @@ header('Content-Type: text/html; charset=utf-8');
 // Helper Function: Get Image Source
 // ==========================================
 function getImageSource($image, $username) {
-    $image_path = "IMGS/Users/" . $image;
+    $image_path = "IMGS/Users/" . basename($image ?? '');
     if (!empty($image) && file_exists($image_path)) {
         return $image_path;
     }
@@ -20,57 +20,62 @@ function getImageSource($image, $username) {
 // ==========================================
 // Get Parameters
 // ==========================================
-
-$offset = isset($_GET['offset']) ? intval($_GET['offset']) : 0;
-$limit = isset($_GET['limit']) ? intval($_GET['limit']) : 9;
-$course_filter = isset($_GET['course_name']) ? trim($_GET['course_name']) : '';
+$offset = max(0, intval($_GET['offset'] ?? 0));
+$limit  = intval($_GET['limit'] ?? 9);
+$limit  = ($limit > 0 && $limit <= 50) ? $limit : 9;
+$course_filter = trim($_GET['course_name'] ?? '');
 
 // ==========================================
-// Build Filter
+// Fetch Comments via Prepared Statement
 // ==========================================
-
-$where_clause = "";
 if (!empty($course_filter)) {
-    $course_search = $conn->real_escape_string($course_filter);
-    $where_clause = " WHERE co.title LIKE '%$course_search%' ";
+    $search_param = "%" . $course_filter . "%";
+    $stmt = $conn->prepare("
+        SELECT 
+            c.content, 
+            u.username,
+            u.image,
+            co.title 
+        FROM comments c
+        JOIN users u ON c.user_id = u.user_id
+        JOIN courses co ON c.course_id = co.course_id 
+        WHERE co.title LIKE ?
+        ORDER BY c.created_at DESC
+        LIMIT ? OFFSET ?
+    ");
+    $stmt->bind_param("sii", $search_param, $limit, $offset);
+} else {
+    $stmt = $conn->prepare("
+        SELECT 
+            c.content, 
+            u.username,
+            u.image,
+            co.title 
+        FROM comments c
+        JOIN users u ON c.user_id = u.user_id
+        JOIN courses co ON c.course_id = co.course_id 
+        ORDER BY c.created_at DESC
+        LIMIT ? OFFSET ?
+    ");
+    $stmt->bind_param("ii", $limit, $offset);
 }
 
-// ==========================================
-// Fetch Comments
-// ==========================================
-
-$sql = "
-    SELECT 
-        c.content, 
-        u.username,
-        u.image,
-        co.title 
-    FROM comments c
-    JOIN users u ON c.user_id = u.user_id
-    JOIN courses co ON c.course_id = co.course_id 
-    {$where_clause}
-    ORDER BY c.created_at DESC
-    LIMIT {$limit} OFFSET {$offset}
-";
-
-$result = $conn->query($sql);
-
-// Check for database errors
-if (!$result) {
+if (!$stmt || !$stmt->execute()) {
     echo "<div class='alert alert-danger'>Error loading comments</div>";
     exit;
 }
 
+$result = $stmt->get_result();
+
 // ==========================================
 // Generate Output
 // ==========================================
-
 if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
-        $img_src = getImageSource($row['image'], $row['username']);
+        $img_src  = htmlspecialchars(getImageSource($row['image'], $row['username']));
         $username = htmlspecialchars($row['username']);
-        $content = htmlspecialchars($row['content']);
-        $title = htmlspecialchars($row['title']);
+        $content  = htmlspecialchars($row['content']);
+        $title    = htmlspecialchars($row['title']);
         
         echo "
             <div class=\"col-lg-4 col-md-6 mb-4\">
@@ -87,4 +92,7 @@ if ($result->num_rows > 0) {
         ";
     }
 }
+
+$stmt->close();
+$conn->close();
 ?>
